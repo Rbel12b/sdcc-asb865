@@ -149,18 +149,29 @@ struct mne mne[] = {
 
     /* b865 Instructions */
 
-    {NULL, "adc", S_ADD, 0, 0x18},
-    {NULL, "add", S_2ROP, 0, 0x10},
+    /*
+     * S_ARITH: m_valu = register-register opcode, m_flag = register-memory opcode.
+     * ADD R,A / SUB R,A (0x08 / 0x09) don't use the carry flag, so adc/sbc
+     * are register-only.
+     */
+    {NULL, "add", S_ARITH, 0x08, 0x10},
+    {NULL, "sub", S_ARITH, 0x09, 0x12},
+
+    {NULL, "adc", S_2ROP, 0, 0x18},
     {NULL, "and", S_2ROP, 0, 0x17},
     {NULL, "cmp", S_2ROP, 0, 0x1D},
     {NULL, "nand", S_2ROP, 0, 0x16},
     {NULL, "nor", S_2ROP, 0, 0x15},
     {NULL, "or", S_2ROP, 0, 0x14},
-    {NULL, "sbc", S_ADD, 0, 0x1A},
-    {NULL, "sub", S_2ROP, 0, 0x12},
+    {NULL, "sbc", S_2ROP, 0, 0x1A},
     {NULL, "xnor", S_2ROP, 0, 0x11},
     {NULL, "xor", S_2ROP, 0, 0x13},
 
+    /*
+     * S_BRA: m_flag = status flag mask (C=1, Z=2, N=4), encoded as
+     * 0x05 | flags << 5.  The CPU only branches when a flag is set, so
+     * bcc/bne/bpl (m_flag 0) are rejected with an error.
+     */
     {NULL, "bcc", S_BRA, 0, 0x05},
     {NULL, "bcs", S_BRA, 1, 0x05},
     {NULL, "beq", S_BRA, 2, 0x05},
@@ -168,11 +179,12 @@ struct mne mne[] = {
     {NULL, "bne", S_BRA, 0, 0x05},
     {NULL, "bpl", S_BRA, 0, 0x05},
 
+    {NULL, "rst", S_INH, 0, 0x00},
     {NULL, "clc", S_INH, 0, 0x23},
     {NULL, "stc", S_INH, 0, 0x26},
     {NULL, "hlt", S_INH, 0, 0x2B},
     {NULL, "nop", S_INH, 0, 0x0B},
-    {NULL, "dex", S_INH, 0, 0x09},
+    {NULL, "dex", S_INH, 0, 0x06},
     {NULL, "inx", S_INH, 0, 0x0A},
     {NULL, "rts", S_INH, 0, 0x3C},
 
@@ -188,5 +200,6 @@ struct mne mne[] = {
     {NULL, "rol", S_1ROP, 0, 0x0F},
     {NULL, "ror", S_1ROP, 0, 0x0E},
     {NULL, "rsh", S_1ROP, 0, 0x0C},
+    /* S_EOL in m_flag marks the last table entry (ASxxxx convention) */
     {NULL, "lsh", S_1ROP, S_EOL, 0x0D},
 };
